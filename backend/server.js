@@ -740,10 +740,25 @@ function verifyPassword(password, storedHash) {
 }
 
 // ==================== AUTH ====================
+app.get('/api/v1/auth/quick-users', async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      `SELECT id, username, name, role
+       FROM users
+       WHERE status = 'Aktif' AND username IS NOT NULL AND username != ''
+       ORDER BY id ASC`
+    );
+    return res.json(rows);
+  } catch (error) {
+    return res.status(500).json({ message: 'Gagal memuat daftar pengguna', error: error.message });
+  }
+});
+
 app.post('/api/v1/auth/login', async (req, res) => {
-  const { email, password } = req.body;
-  if (!email || !password) {
-    return res.status(400).json({ message: 'Email dan password wajib diisi' });
+  const { username, email, password } = req.body;
+  const loginId = String(username || email || '').trim();
+  if (!loginId || !password) {
+    return res.status(400).json({ message: 'Username dan password wajib diisi' });
   }
   try {
     const [rows] = await pool.query(
@@ -751,18 +766,18 @@ app.post('/api/v1/auth/login', async (req, res) => {
               o.code AS org_code, o.name AS org_name, o.org_type
        FROM users u
        LEFT JOIN organizations o ON o.id = u.org_id
-       WHERE u.email = ? OR u.username = ? LIMIT 1`,
-      [String(email).trim(), String(email).trim()]
+       WHERE u.username = ? LIMIT 1`,
+      [loginId]
     );
     if (!rows.length) {
-      return res.status(401).json({ message: 'Email/username atau password salah' });
+      return res.status(401).json({ message: 'Username atau password salah' });
     }
     const user = rows[0];
     if (user.status !== 'Aktif') {
       return res.status(403).json({ message: 'Akun Anda sedang nonaktif. Hubungi Administrator.' });
     }
     if (!verifyPassword(String(password), user.password_hash)) {
-      return res.status(401).json({ message: 'Email/username atau password salah' });
+      return res.status(401).json({ message: 'Username atau password salah' });
     }
     await pool.query('UPDATE users SET last_login = NOW() WHERE id = ?', [user.id]);
     const [accessRows] = await pool.query(

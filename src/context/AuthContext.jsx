@@ -65,8 +65,8 @@ export function AuthProvider({ children }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
   };
 
-  const login = async (email, password) => {
-    const { data } = await api.post('/auth/login', { email, password });
+  const login = async (username, password) => {
+    const { data } = await api.post('/auth/login', { username, password });
     persistUser(data);
     return data;
   };

@@ -1635,10 +1635,6 @@ export default function DashboardLayout() {
               <Calendar className="h-3.5 w-3.5" />
               {formatDate(new Date(), 'EEEE, dd MMM yyyy')}
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Toko Buka
-            </span>
             <button
               type="button"
               onClick={toggleTheme}
