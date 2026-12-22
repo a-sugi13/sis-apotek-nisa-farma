@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { canAccessPath, getRoleMeta, ROLE_LIST } from '../config/rbac';
 import {
   LayoutDashboard,
@@ -41,6 +42,8 @@ import {
   Banknote,
   LogOut,
   User,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { formatDate } from '../utils/formatDate';
@@ -485,6 +488,7 @@ export default function DashboardLayout() {
     switchOrganization,
     logout,
   } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const activeRole = currentUser?.role || 'Kasir';
   const roleMeta = getRoleMeta(activeRole);
   const hasPageAccess = canAccessPath(activeRole, location.pathname);
@@ -1635,6 +1639,25 @@ export default function DashboardLayout() {
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               Toko Buka
             </span>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap'}
+              aria-label="Ganti Tema Gelap/Terang"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+            >
+              {theme === 'dark' ? (
+                <>
+                  <Sun className="h-3.5 w-3.5 text-amber-400" />
+                  <span className="hidden sm:inline">Terang</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-3.5 w-3.5 text-indigo-600" />
+                  <span className="hidden sm:inline">Gelap</span>
+                </>
+              )}
+            </button>
           </div>
         </header>
 
